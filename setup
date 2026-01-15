@@ -1,0 +1,42 @@
+# !/bin/bash
+# Setup script for initializing the project environment
+
+echo "Starting setup..."
+echo
+
+# Create a dedicated group called pcap for users who should be able to run tcpdump and add your user to it:
+
+groupadd pcap 2> /dev/null && echo "> Group pcap added" 2> /dev/null || echo "> Group pcap already exists"
+
+usermod -aG pcap $1 && echo "> User [$1] added to pcap group" 2> /dev/null || echo "> Failed to add user [$1] to pcap group"
+
+# Modify the group ownership and permissions of the tcpdump binary so that only users in the pcap group can run it:
+
+chgrp pcap /usr/bin/tcpdump
+chmod 750 /usr/bin/tcpdump
+echo -e "> Modified /usr/bin/tcpdump permissions and group ownership: $(ls -l /usr/bin/tcpdump)"
+
+# Set the CAP_NET_RAW and CAP_NET_ADMIN capabilities on the tcpdump binary to allow it to run without root access (These options allow raw packet captures and network interface manipulation):
+
+setcap cap_net_raw,cap_net_admin=eip /usr/bin/tcpdump 2> /dev/null || echo "> Failed to set capabilities on /usr/bin/tcpdump"
+echo -e "> Capabilities set on /usr/bin/tcpdump: $(ls -l /usr/bin/tcpdump)"
+
+echo "> Capabilities on $(getcap /usr/bin/tcpdump)" || echo "> No capabilities set on /usr/bin/tcpdump"
+
+# Optionally, symlink the tcpdump binary to a directory that is in the path for a normal user:
+
+ln -s /usr/bin/tcpdump /usr/local/bin/tcpdump 2> /dev/null || echo "> Symlink /usr/local/bin/tcpdump already exists"
+echo
+
+# Inform that Linux kernel that it should enable file system capabilities at boot by adding the following option to the kernel line in /boot/grub/menu.lst:
+
+file_caps=1
+# Reboot to enable file system capabilities
+
+echo -e "Setup completed.\nPlease reboot your system to apply the changes."
+read && clear
+echo -e "
+Optionally, configure the SuSEconfig permissions module so that it won't reset the file permissions next time you run it by adding the following to the bottom of /etc/permissions.local
+    \n/usr/bin/tcpdump             root:pcap       0750
+      +capabilities cap_net_admin,cap_net_raw+eip
+"

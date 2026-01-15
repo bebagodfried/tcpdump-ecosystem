@@ -1,41 +1,71 @@
-**Nom du projet**: ecosystem-tcpdump
+**Project Name**: ecosystem-tcpdump
 
 **Description**:
-- Ce dépôt contient une configuration et des fichiers pour démarrer une application Node.js (fichier principal : `ecosystem.config.js`).
-- Le README suivant donne des instructions d'installation, d'exécution et de contribution. Adaptez-le selon les particularités de votre projet.
+---
 
-**Prérequis**:
-- Node.js 14+ installé
-- Un gestionnaire de paquets : `pnpm`
-- `pm2` pour la gestion du processus `ecosystem.config.js` 
+- This repository contains a configuration and files to start a Node.js application (main file: `ecosystem.config.js`).
+
+- The following README provides instructions for installation, execution, and contributing. Adapt it to suit your project.
+
+**Prerequisites**:
+---
+
+- Node.js 14+ installed (Tested on this version)
+- A package manager: `pnpm`
+- `pm2` for managing the `ecosystem.config.js` process
+
+<!-- --- -->
 
 **Installation**:
-1. Cloner le dépôt
-   ```bash
-   git clone <url-du-repo>
-   cd <nom-du-dossier>
-   ```
-2. Installer les dépendances (`pnpm` recommandé)
-   ```bash
-   pnpm i
-   ```
+---
 
-**Lancer l'application**:
-- Démarrage avec PM2 (utilise `ecosystem.config.js`) :
-  ```bash
-  # démarrer avec la configuration
-  pm2 start ecosystem.config.js
+1. Clone the repository
+```bash
+git clone <this-repo-url>
+cd <path-cloned-folder>
+```
+2. Install the dependencies (`pnpm` recommended)
+```bash
+pnpm i
+```
 
-  # commandes utiles
-  pm2 restart ecosystem.config.js
-  pm2 stop ecosystem.config.js
-  pm2 status
-  ```
+3. Run the setup
+```
+chmod +x setup
+./setup $USER
+```
 
-**Scripts utiles (exemples)**:
-- `start` : démarre l'application en production
-- `dev` : démarre en mode développement avec rechargement
-- `test` : lance la suite de tests
+---
+⚠️ Be careful, this will allow everyone from the pcap group to manipulate network interfaces and read raw packets!
 
-**Configuration**:
-- Variables d'environnement recommandées : `.env`
+**Launching the application:**
+
+- Starting with PM2 (uses `ecosystem.config.js`):
+
+```bash
+
+# Start with the configuration
+pm2 start ecosystem.config.js
+
+# Useful commands
+pm2 restart ecosystem.config.js # to restart
+
+pm2 stop ecosystem.config.js # to stop
+
+pm2 status # check status
+```
+
+**Useful scripts (examples)**:
+- `start`: Starts the application in production
+- `dev`: Starts in development mode with reloading
+- `test`: Runs the test suite
+
+**Configuration:**
+
+- Configure environment variables: `.env` from `.env.example`
+```
+cp .env.example .env
+```
+
+---
+**Source**: [Configure tcpdump to work as non-root](https://web.archive.org/web/20160403142820/http://peternixon.net/news/2012/01/28/configure-tcpdump-work-non-root-user-opensuse-using-file-system-capabilities/)
